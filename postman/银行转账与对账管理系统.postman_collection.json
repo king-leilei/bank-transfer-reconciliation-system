@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "银行转账与对账管理系统",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "本地 Spring Boot 接口测试集合。运行前确保服务已启动在 http://localhost:8080。"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "fromAccount", "value": "P200001" },
+    { "key": "toAccount", "value": "P200002" }
+  ],
+  "item": [
+    {
+      "name": "1. 创建转出账户",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"accountNo\": \"{{fromAccount}}\",\n  \"ownerName\": \"Postman 测试用户 A\",\n  \"initialBalance\": 1000\n}" },
+        "url": "{{baseUrl}}/api/accounts"
+      }
+    },
+    {
+      "name": "2. 创建转入账户",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"accountNo\": \"{{toAccount}}\",\n  \"ownerName\": \"Postman 测试用户 B\",\n  \"initialBalance\": 0\n}" },
+        "url": "{{baseUrl}}/api/accounts"
+      }
+    },
+    {
+      "name": "3. 执行转账",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "postman-transfer-001" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"fromAccountNo\": \"{{fromAccount}}\",\n  \"toAccountNo\": \"{{toAccount}}\",\n  \"amount\": 100\n}" },
+        "url": "{{baseUrl}}/api/transfers"
+      }
+    },
+    {
+      "name": "4. 查询转出账户余额",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/accounts/{{fromAccount}}" }
+    },
+    {
+      "name": "5. 查询转入账户余额",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/accounts/{{toAccount}}" }
+    },
+    {
+      "name": "6. 日终对账",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/reconciliations/2026-08-08" }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>转账与对账管理系统</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">BANK OPERATIONS · DEMO</p>
+        <h1>转账与对账管理系统</h1>
+        <p class="subtitle">账户、转账、余额与日终对账，一站式本地演示。</p>
+      </div>
+      <div class="service-badge" id="service-status"><span></span>服务连接中</div>
+    </header>
+
+    <section class="quick-start">
+      <div class="step-num">01</div>
+      <div><strong>创建账户</strong><p>先创建转出和转入账户。</p></div>
+      <div class="step-num">02</div>
+      <div><strong>发起转账</strong><p>系统会以事务和幂等键保障请求。</p></div>
+      <div class="step-num">03</div>
+      <div><strong>执行对账</strong><p>按日期汇总交易笔数与金额。</p></div>
+    </section>
+
+    <section class="grid two-col">
+      <article class="card">
+        <div class="card-title"><span class="icon">＋</span><div><h2>创建账户</h2><p>录入账户基础信息</p></div></div>
+        <form id="create-account-form">
+          <label>账户号<input name="accountNo" value="WEB100001" required pattern="[A-Za-z0-9]{6,32}" /></label>
+          <label>账户名称<input name="ownerName" value="演示用户 A" required /></label>
+          <label>初始余额<input name="initialBalance" type="number" min="0" step="0.01" value="1000" required /></label>
+          <button type="submit">创建账户</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span class="icon">⌕</span><div><h2>查询余额</h2><p>实时读取账户状态</p></div></div>
+        <form id="query-account-form">
+          <label>账户号<input name="accountNo" value="WEB100001" required /></label>
+          <button type="submit" class="secondary">查询账户</button>
+        </form>
+        <div class="result empty" id="account-result">查询结果会显示在这里</div>
+      </article>
+    </section>
+
+    <section class="grid two-col transfer-row">
+      <article class="card transfer-card">
+        <div class="card-title"><span class="icon">↗</span><div><h2>发起转账</h2><p>每笔请求均携带幂等键</p></div></div>
+        <form id="transfer-form">
+          <div class="form-grid">
+            <label>转出账户<input name="fromAccountNo" value="WEB100001" required /></label>
+            <label>转入账户<input name="toAccountNo" value="WEB100002" required /></label>
+          </div>
+          <label>转账金额<input name="amount" type="number" min="0.01" step="0.01" value="100" required /></label>
+          <label>幂等键<input name="idempotencyKey" value="web-transfer-001" required /></label>
+          <button type="submit">确认转账</button>
+        </form>
+      </article>
+
+      <article class="card reconciliation-card">
+        <div class="card-title"><span class="icon">✓</span><div><h2>日终对账</h2><p>汇总当日成功交易</p></div></div>
+        <form id="reconciliation-form">
+          <label>对账日期<input name="date" type="date" required /></label>
+          <button type="submit" class="secondary">执行对账</button>
+        </form>
+        <div class="result empty" id="reconciliation-result">尚未执行对账</div>
+      </article>
+    </section>
+
+    <section class="activity card">
+      <div class="card-title"><span class="icon">◷</span><div><h2>操作记录</h2><p>展示本次页面操作的响应结果</p></div></div>
+      <div id="activity-log" class="log"><p class="muted">等待操作…</p></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

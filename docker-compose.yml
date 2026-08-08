@@ -1,0 +1,11 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: bank_reconcile
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3306:3306"]
+    command: --default-authentication-plugin=mysql_native_password
+  redis:
+    image: redis:7.2-alpine
+    ports: ["6379:6379"]
