@@ -1,35 +1,36 @@
 # 银行转账与对账管理系统
 
-用于练习金融业务中转账一致性、请求幂等和日终对账的 Spring Boot 后端项目。
+一个用于展示 Java 后端开发与软件测试能力的 Spring Boot 项目，覆盖账户管理、资金转账、交易流水和日终对账。
 
 ## 技术栈
 
 - Java 17、Spring Boot 3、Spring Data JPA
-- MySQL 8（默认可用 H2 内存数据库快速启动）
-- Redis（转账请求 24 小时幂等控制）
-- Docker Compose（本地 MySQL / Redis）
+- H2 内存数据库（默认快速启动）；可选 MySQL 8
+- Redis（转账请求的 24 小时幂等控制）
+- 原生 HTML / CSS / JavaScript 前端
+- Swagger UI、Postman、JUnit 5、Mockito
 
 ## 已实现功能
 
-1. 账户创建与余额查询
-2. 转账：悲观锁 + 数据库事务保证余额扣减与入账的原子性
-3. 幂等：请求需携带 `Idempotency-Key`，Redis 防止重复提交
-4. 日终对账：按日期汇总成功交易笔数与金额，并落库对账结果
-5. 可视化前端：访问首页即可完成账户创建、转账、余额查询和日终对账
-6. Swagger 文档与健康检查：便于接口调试和运行状态确认
+1. 账户创建与余额查询。
+2. 转账：事务与固定顺序悲观锁，保证扣款、入账和流水写入的一致性。
+3. 幂等：通过 `Idempotency-Key` 与 Redis 拦截重复提交；Redis 不可用时不影响基础转账流程。
+4. 日终对账：按日期汇总成功交易笔数和金额，并保存对账结果。
+5. 可视化前端：首页可进行账户创建、转账、余额查询和日终对账。
+6. Swagger 接口文档与健康检查。
 
 ## 快速启动
 
-前置条件：JDK 17+、Maven 3.9+；如需使用 MySQL 与 Redis，请先安装 Docker。
+前置：JDK 17+、Maven 3.9+。如需使用 MySQL 和 Redis，请先安装 Docker。
 
 ```bash
 docker compose up -d
 mvn spring-boot:run
 ```
 
-未启动 MySQL 时，应用会默认使用 H2 内存数据库；Redis 不可用不影响转账事务，但不具备跨请求的幂等拦截能力。
+未启动 MySQL 时，应用默认使用 H2 内存数据库。Redis 不可用不会阻断转账事务，但无法验证跨请求的幂等拦截。
 
-运行测试：
+运行自动化测试：
 
 ```bash
 mvn test
@@ -38,16 +39,31 @@ mvn test
 ## 访问地址
 
 - 业务前端：http://localhost:8080
-- Swagger 接口文档：http://localhost:8080/swagger-ui.html
+- Swagger 文档：http://localhost:8080/swagger-ui.html
 - 健康检查：http://localhost:8080/actuator/health
+
+## 测试资产
+
+项目按软件测试作品集方式整理了可复用材料：
+
+| 资料 | 用途 |
+| --- | --- |
+| [测试计划](docs/测试计划.md) | 测试目标、范围、风险与准入/退出标准 |
+| [测试用例](docs/测试用例.md) | 账户、转账、对账及异常场景的核心用例 |
+| [缺陷报告模板](docs/缺陷报告模板.md) | 可用于缺陷提交和复测闭环 |
+| [测试报告](docs/测试报告.md) | 已验证范围、自动化测试与遗留风险 |
+| `postman/银行转账与对账管理系统.postman_collection.json` | 可导入 Postman 的接口测试集合 |
+
+自动化测试位于 `src/test/java`，覆盖正常转账、余额不足和同账户转账三个核心场景。
 
 ## 项目结构
 
 ```text
-src/main/java      后端接口、业务服务、实体与配置
-src/main/resources/static  原生 HTML/CSS/JS 前端页面
-src/test/java      转账核心链路测试
-postman/           可导入的 Postman 测试集合
+src/main/java                  后端接口、业务服务、实体与配置
+src/main/resources/static      前端页面
+src/test/java                  转账核心链路单元测试
+docs/                          测试计划、测试用例、缺陷模板、测试报告
+postman/                       可导入的 Postman 接口测试集合
 ```
 
 ## 接口示例
@@ -58,12 +74,12 @@ curl -X POST http://localhost:8080/api/accounts -H "Content-Type: application/js
 curl -X POST http://localhost:8080/api/accounts -H "Content-Type: application/json" -d '{"accountNo":"A100002","ownerName":"李四","initialBalance":0}'
 
 # 转账
-curl -X POST http://localhost:8080/api/transfers -H "Content-Type: application/json" -H "Idempotency-Key: 9b3d7d2f-demo-001" -d '{"fromAccountNo":"A100001","toAccountNo":"A100002","amount":100}'
+curl -X POST http://localhost:8080/api/transfers -H "Content-Type: application/json" -H "Idempotency-Key: demo-key-001" -d '{"fromAccountNo":"A100001","toAccountNo":"A100002","amount":100}'
 
 # 日终对账
-curl -X POST http://localhost:8080/api/reconciliations/2026-08-08
+curl -X POST http://localhost:8080/api/reconciliations/2026-08-10
 ```
 
-## 简历表述（完成本项目并能演示后使用）
+## 简历表述
 
-独立完成银行转账与对账管理系统，基于 Spring Boot、MySQL 与 Redis 实现账户、转账、流水和日终对账功能；使用数据库事务与悲观锁保障余额扣减和入账的一致性，并通过 Redis `Idempotency-Key` 控制重复提交。
+独立完成银行转账与对账管理系统，基于 Spring Boot、MySQL 与 Redis 实现账户、转账、交易流水和日终对账；使用数据库事务与悲观锁保障余额一致性，通过 `Idempotency-Key` 控制重复提交；配套输出测试计划、核心测试用例、缺陷模板、Postman 接口集合及 JUnit 自动化测试。
